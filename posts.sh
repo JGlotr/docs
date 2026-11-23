@@ -99,6 +99,8 @@ format_inline() {
         line="${line/"$full_match"/"$replacement"}"
     done
 
+
+
     # Code ``
     line=$(printf '%s' "$line" | sed -E 's/`([^`]*)`/<code>\1<\/code>/g')
     # Bold ** **
@@ -223,14 +225,14 @@ markdown_to_html() {
             printf '<h%d>%s</h%d>\n' "$level" "$content" "$level"
             continue
         fi
-        esc_line=$(format_inline "$esc_line")
+    line=$(format_inline "$line")
         if (( ! in_paragraph )); then
             printf '<p>'
             in_paragraph=1
         else
             printf '\n'
         fi
-        printf '%s' "$esc_line"
+        printf '%s' "$line"
     done
     close_blocks
 }
@@ -399,8 +401,6 @@ HTML
     #chmod 644 "$INDEX_FILE"
     echo "Updated directory: $INDEX_FILE"
 }
-
-
 
 # And now, the actual main function...
 build_lookup_table
