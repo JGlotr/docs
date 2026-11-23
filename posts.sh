@@ -260,7 +260,7 @@ generate_single_doc() {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>$title - CIF Docs</title>
+    <title>$title - Docs</title>
     <link rel="stylesheet" href="/style.css?v=2">
 </head>
 <body>
@@ -333,7 +333,7 @@ HTML
     fi
     cat >> "$out_file" <<HTML
     <div id="footer">
-        CIF Documentation System &mdash; Merry CIF-ing! <br>Computer Interest Floor @ University of Rochester
+        it's a Documentation System &mdash; Merry fun-fun times! <br><a href="https://jglotr.org">https://jglotr.org</a>
     </div>
 </div>
 </body>
@@ -351,13 +351,13 @@ generate_directory_index() {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CIF Documentation Directory</title>
+    <title>Documentation Directory</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div id="root">
     <div id="header">
-        <div id="header-title">CIF Documentation</div>
+        <div id="header-title">Documentation</div>
         <div id="header-subtitle">Lab guides, shenanigans, and reference material</div>
     </div>
     <main class="post">
