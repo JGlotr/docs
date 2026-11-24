@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-BASE_DIR="/var/www/docs"
+BASE_DIR="/srv/http2"
 SRC_DIR="$BASE_DIR/src"
 DOCS_DIR="$BASE_DIR/docs"
 LOOKUP_FILE="$BASE_DIR/lookup.txt"
@@ -11,11 +11,13 @@ mkdir -p "$SRC_DIR" "$DOCS_DIR"
 
 html_escape() {
     local text="$1"
+    text="${text//&nbsp;/HTMLENTITY_NBSP}"
     text=$(printf '%s' "$text" | sed \
         -e 's/\&/\&amp;/g' \
         -e 's/</\&lt;/g' \
         -e 's/>/\&gt;/g' \
         -e 's/"/\&quot;/g')
+    text="${text//HTMLENTITY_NBSP/\&nbsp;}"
     printf '%s' "$text"
 }
 
@@ -217,6 +219,7 @@ markdown_to_html() {
                 in_list=0
             fi
         fi
+        line="${line//<br>/__HTML_BR__}"
         local esc_line
         esc_line=$(html_escape "$line")
         # Headings 1 - 6.
@@ -229,11 +232,10 @@ markdown_to_html() {
             continue
         fi
     line=$(format_inline "$esc_line")
+    line="${line//__HTML_BR__/<br>}"
         if (( ! in_paragraph )); then
             printf '<p>'
             in_paragraph=1
-        else
-            printf '\n'
         fi
         printf '%s' "$line"
     done
@@ -361,7 +363,7 @@ generate_directory_index() {
 <div id="root">
     <div id="header">
         <div id="header-title">Documentation</div>
-        <div id="header-subtitle">Lab guides, shenanigans, and reference material</div>
+        <div id="header-subtitle">Guides, Shenanigans, and Reference Material</div>
     </div>
     <main class="post">
         <h2>Available Pages</h2>
@@ -385,7 +387,7 @@ HTML
             local esc_title
             esc_title=$(html_escape "$title")
             cat >> "$INDEX_FILE" <<ROW
-            <p><a href="$url">$esc_title</a> -- <code>$url</code> -- $mod_date -- Last Updated By: $author</p>
+            <a href="$url">$esc_title</a> -- <code>$url</code> -- $mod_date -- Last Updated By: $author<br>
 ROW
         done
     else
