@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-BASE_DIR="/var/www/docs"
+BASE_DIR="/srv/http2"
 SRC_DIR="$BASE_DIR/src"
 DOCS_DIR="$BASE_DIR/docs"
 LOOKUP_FILE="$BASE_DIR/lookup.txt"
@@ -11,14 +11,15 @@ mkdir -p "$SRC_DIR" "$DOCS_DIR"
 
 html_escape() {
     local text="$1"
-    text="${text//&/&amp;}"
-    text="${text//</&lt;}"
-    text="${text//>/&gt;}"
-    text="${text//\"/&quot;}"
+    text=$(printf '%s' "$text" | sed \
+        -e 's/\&/\&amp;/g' \
+        -e 's/</\&lt;/g' \
+        -e 's/>/\&gt;/g' \
+        -e 's/"/\&quot;/g')
     printf '%s' "$text"
 }
 
-# Gets the Document title from the first line of the program.  
+# Gets the Document title from the first line of the program.
 get_doc_title() {
     local file="$1"
     local first_line
@@ -30,7 +31,7 @@ get_doc_title() {
     fi
 }
 
-# Makes the lookup table for all the documents.  
+# Makes the lookup table for all the documents.
 build_lookup_table() {
     : > "$LOOKUP_FILE"
     local file slug title
@@ -43,7 +44,7 @@ build_lookup_table() {
     printf 'Directory -- /directory.html -- directory\n' >> "$LOOKUP_FILE"
 }
 
-# Step one of Markdown (Or, I guess, in order of execution, not, but I digress).  This handles all of the inline markdown stuff, like strikthrough, bold, italics, etc.  
+# Step one of Markdown (Or, I guess, in order of execution, not, but I digress).  This handles all of the inline markdown stuff, like strikthrough, bold, italics, etc.
 format_inline() {
     local line="$1"
     local -a code_snippets=()
@@ -99,15 +100,13 @@ format_inline() {
         line="${line/"$full_match"/"$replacement"}"
     done
 
-
-
     # Code ``
     line=$(printf '%s' "$line" | sed -E 's/`([^`]*)`/<code>\1<\/code>/g')
     # Bold ** **
     line=$(printf '%s' "$line" | sed -E 's/\*\*([^*]+)\*\*/<strong>\1<\/strong>/g')
     # Strikethrough ~~ ~~
     line=$(printf '%s' "$line" | sed -E 's/~~([^~]+)~~/<del>\1<\/del>/g')
-    # Italics * * 
+    # Italics * *
     line=$(printf '%s' "$line" | sed -E 's/\*([^*]+)\*/<em>\1<\/em>/g')
     local i=0
     while (( i < count )); do
@@ -119,7 +118,7 @@ format_inline() {
     printf '%s' "$line"
 }
 
-# Markdown to HTML part 2, non-inline stuffs.  
+# Markdown to HTML part 2, non-inline stuffs.
 markdown_to_html() {
     local line
     local in_paragraph=0
@@ -133,8 +132,9 @@ markdown_to_html() {
         if (( in_table )); then printf '</tbody></table>\n'; in_table=0; table_header_done=0; fi
     }
     FENCE='```'
-    while IFS= read -r line || [[ -n "$line" ]]; do 
+    while IFS= read -r line || [[ -n "$line" ]]; do
         # Handle Code Blocks
+        line="${line%$'\r'}"
         #if [[ "$line" =~ ^[[:space:]]*\`{3,}[[:space:]]* ]]; then
         if [[ "$line" =~ ^[[:space:]]*$FENCE ]]; then
             if (( in_code_block )); then
@@ -152,16 +152,16 @@ markdown_to_html() {
             printf '\n'
             continue
         fi
-        if [[ -z "${line// }" ]]; then
+       if [[ -z "${line// }" ]]; then
             close_blocks
             continue
         fi
-        # Tables
-        if [[ "$line" =~ ^\|.*\|$ ]]; then
+
+        # Tables (Supports tables with or without outer pipes)
+        if [[ "$line" == *\|* ]] && [[ ! "$line" =~ ^[[:space:]]*([-*][[:space:]])+ ]]; then
             if (( in_paragraph )); then printf '</p>\n'; in_paragraph=0; fi
             if (( in_list )); then printf '</ul>\n'; in_list=0; fi
-
-            if [[ "$line" =~ ^\|[[:space:]:|-]+\|$ ]]; then
+            if [[ "$line" =~ ^[[:space:]]*\|?[[:space:]]*[:?-]+[[:space:]]*(\|[[:space:]]*[:?-]+[[:space:]]*)+\|?[[:space:]]*$ ]]; then
                 continue
             fi
             if (( ! in_table )); then
@@ -172,8 +172,11 @@ markdown_to_html() {
             local tag="td"
             (( ! table_header_done )) && tag="th"
             printf '<tr>'
-            local trimmed="${line#|}"
-            trimmed="${trimmed%|}"
+            local trimmed="$line"
+            trimmed="${trimmed#"${trimmed%%[![:space:]]*}"}"
+            trimmed="${trimmed%"${trimmed##*[![:space:]]}"}"
+            [[ "$trimmed" == \|* ]] && trimmed="${trimmed#|}"
+            [[ "$trimmed" == *\| ]] && trimmed="${trimmed%|}"
             IFS='|' read -ra cells <<< "$trimmed"
             for cell in "${cells[@]}"; do
                 cell="${cell#"${cell%%[![:space:]]*}"}"
@@ -216,7 +219,7 @@ markdown_to_html() {
         fi
         local esc_line
         esc_line=$(html_escape "$line")
-        # Headings 1 - 6.  
+        # Headings 1 - 6.
         if [[ "$esc_line" =~ ^(######|#####|####|###|##|#)[[:space:]]+(.*)$ ]]; then
             close_blocks
             local level=${#BASH_REMATCH[1]}
@@ -225,7 +228,7 @@ markdown_to_html() {
             printf '<h%d>%s</h%d>\n' "$level" "$content" "$level"
             continue
         fi
-    line=$(format_inline "$line")
+    line=$(format_inline "$esc_line")
         if (( ! in_paragraph )); then
             printf '<p>'
             in_paragraph=1
@@ -237,7 +240,7 @@ markdown_to_html() {
     close_blocks
 }
 
-# Generates the document you're actively working on.  
+# Generates the document you're actively working on.
 generate_single_doc() {
     local slug="${1:-}"
     local base_dir="${BASE_DIR:-.}"
@@ -343,7 +346,7 @@ HTML
     echo "Generated doc: $out_file"
 }
 
-# Generate the directory Index.  
+# Generate the directory Index.
 generate_directory_index() {
     cat > "$INDEX_FILE" <<'HTML'
 <!DOCTYPE html>
