@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-BASE_DIR="/srv/http2"
+BASE_DIR="/var/www/docs"
 SRC_DIR="$BASE_DIR/src"
 DOCS_DIR="$BASE_DIR/docs"
 LOOKUP_FILE="$BASE_DIR/lookup.txt"
