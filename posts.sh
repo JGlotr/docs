@@ -201,27 +201,38 @@ markdown_to_html() {
             fi
         fi
 
-        # Unordered lists
-        if [[ "$line" =~ ^[[:space:]]*[-*][[:space:]]+(.*)$ ]]; then
-            local item="${BASH_REMATCH[1]}"
+    # Unordered lists
+        if [[ "$line" =~ ^([[:space:]]*)([-*])[[:space:]]+(.*)$ ]]; then
             if (( in_paragraph )); then printf '</p>\n'; in_paragraph=0; fi
-            if (( ! in_list )); then
-                printf '<ul>\n'
-                in_list=1
-            fi
-            item=$(html_escape "$item")
-            item=$(format_inline "$item")
-            printf '<li>%s</li>\n' "$item"
-            continue
-        else
-            if (( in_list )); then
-                printf '</ul>\n'
-                in_list=0
-            fi
+            local list_buf=""
+            while [[ "$line" =~ ^([[:space:]]*)([-*])[[:space:]]+(.*)$ ]]; do
+                local item="${BASH_REMATCH[3]}"
+                local indent="${BASH_REMATCH[1]}"
+                item=$(html_escape "$item")
+                item=$(format_inline "$item")
+                list_buf+="${indent}|${item}"$'\n'
+                IFS= read -r line || { line=""; break; }
+                line="${line%$'\r'}"
+            done
+            printf '%s' "$list_buf" | awk -F'|' '
+                NF == 2 {
+                    lvl = int(length($1) / 2)
+                    if (NR == 1) { print "<ul>"; cur = lvl }
+                    while (lvl > cur) { print "<ul>"; cur++ }
+                    while (lvl < cur) { print "</ul>"; cur-- }
+                    print "<li>" $2 "</li>"
+                }
+                END {
+                    while (cur >= 0) { print "</ul>"; cur-- }
+                }
+            '
+            [[ -z "$line" ]] && continue
         fi
+        
         line="${line//<br>/__HTML_BR__}"
         local esc_line
         esc_line=$(html_escape "$line")
+
         # Headings 1 - 6.
         if [[ "$esc_line" =~ ^(######|#####|####|###|##|#)[[:space:]]+(.*)$ ]]; then
             close_blocks
@@ -241,6 +252,7 @@ markdown_to_html() {
     done
     close_blocks
 }
+
 
 # Generates the document you're actively working on.
 generate_single_doc() {
@@ -350,7 +362,7 @@ HTML
 
 # Generate the directory Index.
 generate_directory_index() {
-    cat > "$INDEX_FILE" <<'HTML'
+    cat > "$INDEX_FILE" <<HTML
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -361,12 +373,17 @@ generate_directory_index() {
 </head>
 <body>
 <div id="root">
-    <div id="header">
-        <div id="header-title">Documentation</div>
-        <div id="header-subtitle">Lab guides, shenanigans, and reference material</div>
+    <div class="nav-bar">
+        <a href="/directory.html">&larr; Back to Documentation Directory</a><br>
+        <a href="/docs/index.html">&larr; Back to The Home Page</a>
     </div>
     <main class="post">
-        <h2>Available Pages</h2>
+        <div class="post-meta">
+            <span>Last Updated: $(date +"%B %-d, %Y at %H:%M")</span>
+            <span>/directory.html</span>
+        </div>
+        <h2>All Documentation Pages</h2>
+        <p>Every Guide, Shenanigan, and Reference errata, all in one place!</p>
         <div class="doc-directory-list">
 HTML
     if [[ -s "$LOOKUP_FILE" ]]; then
