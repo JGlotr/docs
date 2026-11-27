@@ -26,6 +26,7 @@ It supports the following:
 * `Inline Code`
 * Multi-line code blocks
 * Tables
+* Unordered Lists (With Indentations)
 * Links between wiki with `[[Realname]]` and `[[RealName|Alias]]`
 * Links externally to the wiki with `[Display_name](Link)`
 
