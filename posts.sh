@@ -397,7 +397,7 @@ ROW
         </div>
     </main>
     <div id="footer">
-        Use <code>adddoc</code> to create a page or <code>editdoc</code> to update one.
+        it's a Documentation System &mdash; Merry fun-fun times! <br><a href="https://jglotr.org">https://jglotr.org</a>
     </div>
 </div>
 </body>
