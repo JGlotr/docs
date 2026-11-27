@@ -4,11 +4,13 @@ This is a brand new, flat-featured documentation system! I was growing a little 
 
 The basic premise is to have individual markdown files per thing you want to document (Kind of akin to Github's wiki system, and Otterwiki), though managed entirely by way of a CLI, and without git.  
 
-4 commands are utilized to make this function: 
+3 commands are utilized to make this function: 
 
 * adddoc -- Adds a document file, based on what you name it.  
 * editdoc -- Edits a pre-existing document file, and saves the old copy, for version control reasons.  
-* regendoc -- Regenerates every document from the markdown, handles dead links, etc.  
+* regendoc -- Regenerates every document from the markdown, handles dead links, etc.
+
+I should probably integrate a fourth command, `deldoc`, but alas.  It doesn't bother me personally to delete a document and regenerate docs, so... we'll see.  
 * deldoc -- Deletes a post.  This hasn't been implemented yet, but we'll see : )
 
 ## Oooo Features!  
