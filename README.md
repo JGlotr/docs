@@ -1,6 +1,6 @@
 # Docs
 
-This is a brand new, flat-featured documentation system! I was growing a little frustraed with the options out there, and their limitations, so started work on my own, that... certainly does something. 
+This is a brand new, flat-featured documentation system! I was growing a little frustrated with the options out there, and their limitations, so started work on my own, that... certainly does something. 
 
 The basic premise is to have individual markdown files per thing you want to document (Kind of akin to Github's wiki system, and Otterwiki), though managed entirely by way of a CLI, and without git.  
 
@@ -39,7 +39,7 @@ Note, if you are doing this on something other than Debian, you will have to mod
 
 ## Why is it done like this...
 
-Yeah, I know it's pretty weird.  I have a weird tendency to like to edit things in nano and Kate, over a lot of what webpage guis have.  This is actually an extension (Albeit a very extensive one) of another project I had made for posts many moons ago, which functioned in a similar fashion.  
+Yeah, I know it's pretty weird.  I have a weird tendency to like to edit things in nano and Kate, over a lot of what webpage guis have.  This is actually an extension (Albeit a very extensive one) of another project I had made for posts many moons ago, which functioned in a similar fashion.  Call me old fashioned, or whatever, but it works, and it works well!  
 
 I also needed a system which provided me some amount of control of users and their ability to edit and add posts.  Both Otterwiki and Github lack the ability to connect to my local auth server, whereas this allows for it!  (Even if that is provided by way ssh...)
 
