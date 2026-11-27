@@ -159,7 +159,7 @@ markdown_to_html() {
             continue
         fi
 
-        # Tables (Supports tables with or without outer pipes)
+        # Tables
         if [[ "$line" == *\|* ]] && [[ ! "$line" =~ ^[[:space:]]*([-*][[:space:]])+ ]]; then
             if (( in_paragraph )); then printf '</p>\n'; in_paragraph=0; fi
             if (( in_list )); then printf '</ul>\n'; in_list=0; fi
@@ -363,7 +363,7 @@ generate_directory_index() {
 <div id="root">
     <div id="header">
         <div id="header-title">Documentation</div>
-        <div id="header-subtitle">Guides, Shenanigans, and Reference Material</div>
+        <div id="header-subtitle">Lab guides, shenanigans, and reference material</div>
     </div>
     <main class="post">
         <h2>Available Pages</h2>
